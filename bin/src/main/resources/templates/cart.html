@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Shopping Cart - ShopEase</title>
+</head>
+<body>
+    <div th:fragment="content">
+        <h2 class="text-white mb-4"><i class="fas fa-shopping-cart me-2"></i>Shopping Cart</h2>
+        
+        <div th:if="${message}" class="alert alert-success alert-dismissible fade show" role="alert">
+            <i class="fas fa-check-circle me-2"></i> <span th:text="${message}"></span>
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+        
+        <div th:if="${error}" class="alert alert-danger alert-dismissible fade show" role="alert">
+            <i class="fas fa-exclamation-circle me-2"></i> <span th:text="${error}"></span>
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+        
+        <div th:if="${cartItems == null or cartItems.isEmpty()}" class="card p-5 text-center">
+            <i class="fas fa-shopping-cart fa-4x text-muted mb-3"></i>
+            <h4>Your cart is empty</h4>
+            <p class="text-muted">Looks like you haven't added any items to your cart yet.</p>
+            <a href="/products" class="btn btn-primary mx-auto" style="width:200px;">Continue Shopping</a>
+        </div>
+        
+        <div th:unless="${cartItems == null or cartItems.isEmpty()}">
+            <div class="row">
+                <div class="col-md-8">
+                    <div class="card mb-3" th:each="item : ${cartItems}">
+                        <div class="card-body">
+                            <div class="row align-items-center">
+                                <div class="col-md-2">
+                                    <img th:src="${item.product.imageUrl}" th:alt="${item.product.name}" 
+                                         class="img-fluid rounded" style="max-height:80px; width:auto;">
+                                </div>
+                                <div class="col-md-4">
+                                    <h5 th:text="${item.product.name}">Product Name</h5>
+                                    <p class="text-muted small" th:text="${item.product.brand}">Brand</p>
+                                </div>
+                                <div class="col-md-2">
+                                    <form th:action="@{/cart/update/{id}(id=${item.id})}" method="post">
+                                        <input type="number" name="quantity" class="form-control" 
+                                               th:value="${item.quantity}" min="1" style="width:80px;">
+                                    </form>
+                                </div>
+                                <div class="col-md-2">
+                                    <p class="fw-bold mb-0" th:text="'$' + ${item.product.price}">$0.00</p>
+                                    <p class="text-muted small" th:text="'Subtotal: $' + ${item.product.price * item.quantity}"></p>
+                                </div>
+                                <div class="col-md-2">
+                                    <form th:action="@{/cart/remove/{id}(id=${item.id})}" method="post">
+                                        <button type="submit" class="btn btn-sm btn-danger">
+                                            <i class="fas fa-trash me-1"></i>Remove
+                                        </button>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-md-4">
+                    <div class="card">
+                        <div class="card-body">
+                            <h5 class="card-title">Order Summary</h5>
+                            <hr>
+                            <div class="d-flex justify-content-between mb-2">
+                                <span>Subtotal:</span>
+                                <span th:text="'$' + ${total}">$0.00</span>
+                            </div>
+                            <div class="d-flex justify-content-between mb-2">
+                                <span>Shipping:</span>
+                                <span>$10.00</span>
+                            </div>
+                            <hr>
+                            <div class="d-flex justify-content-between mb-3">
+                                <strong>Total:</strong>
+                                <strong th:text="'$' + ${total + 10}">$0.00</strong>
+                            </div>
+                            <a href="/checkout" class="btn btn-primary w-100">Proceed to Checkout</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        // Auto-submit quantity changes
+        document.querySelectorAll('input[name="quantity"]').forEach(input => {
+            input.addEventListener('change', function() {
+                this.form.submit();
+            });
+        });
+    </script>
+</body>
+</html>

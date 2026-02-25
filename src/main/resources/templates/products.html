@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Products - ShopEase</title>
+</head>
+<body>
+    <div th:fragment="content">
+        <div class="row">
+            <!-- Sidebar Filters -->
+            <div class="col-md-3">
+                <div class="card p-3">
+                    <h5 class="mb-3"><i class="fas fa-filter me-2"></i>Categories</h5>
+                    <div class="list-group">
+                        <a href="/products" class="list-group-item list-group-item-action" 
+                           th:classappend="${selectedCategory == null} ? 'active'">
+                            All Products
+                        </a>
+                        <a th:each="cat : ${categories}" 
+                           th:href="@{/products(category=${cat})}" 
+                           class="list-group-item list-group-item-action"
+                           th:classappend="${selectedCategory == cat} ? 'active'"
+                           th:text="${cat}">Category</a>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Products Grid -->
+            <div class="col-md-9">
+                <!-- Debug Info (Remove after testing) -->
+                <div class="alert alert-info" th:if="${products != null}">
+                    Found <strong th:text="${products.size}">0</strong> products
+                </div>
+                <div class="alert alert-warning" th:if="${products == null or products.isEmpty()}">
+                    <i class="fas fa-exclamation-triangle me-2"></i>No products found in database!
+                </div>
+                
+                <div class="row">
+                    <div class="col-12 mb-3">
+                        <div class="card p-3">
+                            <h4 th:if="${selectedCategory}" th:text="${selectedCategory}">Category</h4>
+                            <h4 th:unless="${selectedCategory}">All Products</h4>
+                        </div>
+                    </div>
+                    
+                    <div class="col-md-4 mb-4" th:each="product : ${products}">
+                        <div class="card product-card h-100">
+                            <img th:src="${product.imageUrl}" class="card-img-top" th:alt="${product.name}">
+                            <div class="card-body">
+                                <span class="badge bg-secondary mb-2" th:text="${product.category}">Category</span>
+                                <h5 class="card-title" th:text="${product.name}">Product Name</h5>
+                                <p class="card-text text-muted small" th:text="${product.description}">Description</p>
+                                <div class="d-flex justify-content-between align-items-center mt-3">
+                                    <span class="price" th:text="'$' + ${product.price}">$99.99</span>
+                                    <a th:href="@{/product/{id}(id=${product.id})}" class="btn btn-primary btn-sm">
+                                        <i class="fas fa-eye me-1"></i>View
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

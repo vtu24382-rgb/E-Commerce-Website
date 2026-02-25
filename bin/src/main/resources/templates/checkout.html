@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Checkout - ShopEase</title>
+</head>
+<body>
+    <div th:fragment="content">
+        <div class="row">
+            <div class="col-12">
+                <h2 class="text-white mb-4"><i class="fas fa-credit-card me-2"></i>Checkout</h2>
+            </div>
+        </div>
+        
+        <div th:if="${cartItems == null or cartItems.isEmpty()}" class="alert alert-warning">
+            Your cart is empty. <a href="/products">Continue shopping</a>
+        </div>
+        
+        <div th:unless="${cartItems == null or cartItems.isEmpty()}" class="row">
+            <!-- Order Summary -->
+            <div class="col-md-7">
+                <div class="card mb-4">
+                    <div class="card-header bg-primary text-white">
+                        <h5 class="mb-0">Order Summary</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table class="table">
+                                <thead>
+                                    <tr>
+                                        <th>Product</th>
+                                        <th>Price</th>
+                                        <th>Quantity</th>
+                                        <th>Subtotal</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr th:each="item : ${cartItems}">
+                                        <td>
+                                            <div class="d-flex align-items-center">
+                                                <img th:src="${item.product.imageUrl}" th:alt="${item.product.name}" 
+                                                     style="width: 50px; height: 50px; object-fit: contain; margin-right: 10px;">
+                                                <span th:text="${item.product.name}">Product</span>
+                                            </div>
+                                        </td>
+                                        <td th:text="'$' + ${item.product.price}">$0.00</td>
+                                        <td th:text="${item.quantity}">1</td>
+                                        <td th:text="'$' + ${item.product.price * item.quantity}">$0.00</td>
+                                    </tr>
+                                </tbody>
+                                <tfoot>
+                                    <tr>
+                                        <th colspan="3" class="text-end">Subtotal:</th>
+                                        <th th:text="'$' + ${total}">$0.00</th>
+                                    </tr>
+                                    <tr>
+                                        <th colspan="3" class="text-end">Shipping:</th>
+                                        <th>$10.00</th>
+                                    </tr>
+                                    <tr>
+                                        <th colspan="3" class="text-end">Total:</th>
+                                        <th class="text-primary" th:text="'$' + ${total + 10}">$0.00</th>
+                                    </tr>
+                                </tfoot>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Shipping & Payment -->
+            <div class="col-md-5">
+                <div class="card mb-4">
+                    <div class="card-header bg-primary text-white">
+                        <h5 class="mb-0">Shipping Information</h5>
+                    </div>
+                    <div class="card-body">
+                        <form th:action="@{/checkout/process}" method="post">
+                            <div class="mb-3">
+                                <label for="fullName" class="form-label">Full Name</label>
+                                <input type="text" class="form-control" id="fullName" name="fullName" 
+                                       th:value="${user != null ? user.name : ''}" required>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label for="email" class="form-label">Email</label>
+                                <input type="email" class="form-control" id="email" name="email" 
+                                       th:value="${user != null ? user.email : ''}" readonly>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label for="phone" class="form-label">Phone Number</label>
+                                <input type="tel" class="form-control" id="phone" name="phone" 
+                                       th:value="${user != null ? user.phone : ''}" required>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label for="address" class="form-label">Shipping Address</label>
+                                <textarea class="form-control" id="address" name="shippingAddress" rows="3" 
+                                          th:text="${user != null ? user.address : ''}" required></textarea>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label for="paymentMethod" class="form-label">Payment Method</label>
+                                <select class="form-select" id="paymentMethod" name="paymentMethod" required>
+                                    <option value="">Select payment method</option>
+                                    <option value="Credit Card">Credit Card</option>
+                                    <option value="Debit Card">Debit Card</option>
+                                    <option value="PayPal">PayPal</option>
+                                    <option value="Cash on Delivery">Cash on Delivery</option>
+                                </select>
+                            </div>
+                            
+                            <hr>
+                            
+                            <div class="d-grid gap-2">
+                                <button type="submit" class="btn btn-success btn-lg">
+                                    <i class="fas fa-check-circle me-2"></i>Place Order
+                                </button>
+                                <a href="/cart" class="btn btn-outline-secondary">
+                                    <i class="fas fa-arrow-left me-2"></i>Back to Cart
+                                </a>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

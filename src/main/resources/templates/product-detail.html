@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title th:text="${product != null ? product.name + ' - ShopEase' : 'Product Details'}">Product Details</title>
+</head>
+<body>
+    <div th:fragment="content" th:if="${product != null}">
+        <div class="row">
+            <!-- Product Image -->
+            <div class="col-md-6 mb-4">
+                <div class="card p-3 text-center">
+                    <img th:src="${product.imageUrl}" th:alt="${product.name}" 
+                         class="img-fluid rounded" 
+                         style="max-width:100%; max-height:400px; object-fit:contain; margin:0 auto;">
+                </div>
+            </div>
+            
+            <!-- Product Details -->
+            <div class="col-md-6">
+                <div class="card p-4">
+                    <nav aria-label="breadcrumb">
+                        <ol class="breadcrumb">
+                            <li class="breadcrumb-item"><a href="/">Home</a></li>
+                            <li class="breadcrumb-item"><a th:href="@{/products(category=${product.category})}" th:text="${product.category}">Category</a></li>
+                            <li class="breadcrumb-item active" th:text="${product.name}">Product</li>
+                        </ol>
+                    </nav>
+                    
+                    <h2 class="mb-3" th:text="${product.name}">Product Name</h2>
+                    
+                    <div class="mb-3">
+                        <span class="badge bg-primary me-2" th:text="${product.brand}">Brand</span>
+                        <span class="badge bg-secondary" th:text="${product.category}">Category</span>
+                    </div>
+                    
+                    <h3 class="text-primary mb-4" th:text="'$' + ${product.price}">$0.00</h3>
+                    
+                    <div class="mb-4">
+                        <h5>Description</h5>
+                        <p class="text-muted" th:text="${product.description}">Product description goes here.</p>
+                    </div>
+                    
+                    <div class="mb-4">
+                        <h5>Availability</h5>
+                        <p th:if="${product.stockQuantity > 0}" class="text-success">
+                            <i class="fas fa-check-circle me-2"></i>In Stock (<span th:text="${product.stockQuantity}"></span> available)
+                        </p>
+                        <p th:unless="${product.stockQuantity > 0}" class="text-danger">
+                            <i class="fas fa-times-circle me-2"></i>Out of Stock
+                        </p>
+                    </div>
+                    
+                    <!-- Add to Cart with JavaScript for localStorage -->
+                    <div class="d-flex gap-2">
+                        <input type="number" id="quantity" class="form-control w-25" value="1" min="1" th:max="${product.stockQuantity}">
+                        <button type="button" class="btn btn-primary flex-grow-1" onclick="addToCart()" th:if="${product.stockQuantity > 0}">
+                            <i class="fas fa-shopping-cart me-2"></i>Add to Cart
+                        </button>
+                        <button type="button" class="btn btn-secondary flex-grow-1" disabled th:unless="${product.stockQuantity > 0}">
+                            <i class="fas fa-times-circle me-2"></i>Out of Stock
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Related Products -->
+        <div class="row mt-5" th:if="${relatedProducts != null and !relatedProducts.isEmpty()}">
+            <div class="col-12">
+                <h3 class="text-white mb-4">Related Products</h3>
+            </div>
+            <div class="col-6 col-md-3 mb-4" th:each="related : ${relatedProducts}">
+                <div class="card product-card h-100">
+                    <img th:src="${related.imageUrl}" class="card-img-top" th:alt="${related.name}" style="height:150px; object-fit:contain; padding:10px;">
+                    <div class="card-body">
+                        <h6 class="card-title" th:text="${related.name}">Product</h6>
+                        <p class="text-muted small" th:text="'$' + ${related.price}">$0.00</p>
+                        <a th:href="@{/product/{id}(id=${related.id})}" class="btn btn-outline-primary btn-sm w-100">View</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div th:unless="${product != null}" class="alert alert-danger">
+        Product not found!
+    </div>
+    
+    <script>
+        function addToCart() {
+            const quantity = parseInt(document.getElementById('quantity').value);
+            const product = {
+                id: [[${product.id}]],
+                name: [[${product.name}]],
+                price: [[${product.price}]],
+                image: [[${product.imageUrl}]]
+            };
+            
+            // Use the global function from layout.html
+            if (window.addToLocalCart) {
+                window.addToLocalCart(product.id, product.name, product.price, product.image, quantity);
+            } else {
+                // Fallback to form submission
+                const form = document.createElement('form');
+                form.method = 'POST';
+                form.action = '/cart/add/' + product.id;
+                
+                const input = document.createElement('input');
+                input.type = 'hidden';
+                input.name = 'quantity';
+                input.value = quantity;
+                
+                form.appendChild(input);
+                document.body.appendChild(form);
+                form.submit();
+            }
+        }
+    </script>
+</body>
+</html>
